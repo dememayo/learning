@@ -1,0 +1,25 @@
+# Visual Studio
+.vs/
+
+# Build results
+Debug/
+Release/
+x64/
+x86/
+Build/
+
+# Intermediate files
+*.obj
+*.pdb
+*.idb
+*.ilk
+*.pch
+*.ipch
+*.tlog
+*.log
+*.vcxproj.user
+
+# Executables
+*.exe
+*.dll
+*.lib
