@@ -3,6 +3,8 @@
 
 #include "framework.h"
 #include "triangle.h"
+#include "Source/DirectX/Direct3D.h"
+#include "Source/Game/GameSystem.h"
 
 #define MAX_LOADSTRING 100
 
@@ -42,15 +44,34 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 
     MSG msg;
 
-    // メイン メッセージ ループ:
-    while (GetMessage(&msg, nullptr, 0, 0))
+    // ゲームシステム生成
+    GameSystem::CreateInstance();
+    // ゲームシステム初期設定
+    GAMESYS.Initialize();
+
+    while (1)
     {
-        if (!TranslateAccelerator(msg.hwnd, hAccelTable, &msg))
+        if (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
         {
-            TranslateMessage(&msg);
-            DispatchMessage(&msg);
+            if (msg.message == WM_QUIT)
+            {
+                break;
+            }
+            else
+            {
+                TranslateMessage(&msg);
+                DispatchMessage(&msg);
+            }
         }
+        //============================================
+        // ゲームの処理を書く
+        //============================================
+        // ゲームシステムの処理を実行する
+        GAMESYS.Execute();
     }
+
+    // Direct3Dインスタンス削除
+    Direct3D::DeleteInstance();
 
     return (int) msg.wParam;
 }
@@ -76,7 +97,7 @@ ATOM MyRegisterClass(HINSTANCE hInstance)
     wcex.hIcon          = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_TRIANGLE));
     wcex.hCursor        = LoadCursor(nullptr, IDC_ARROW);
     wcex.hbrBackground  = (HBRUSH)(COLOR_WINDOW+1);
-    wcex.lpszMenuName   = MAKEINTRESOURCEW(IDC_TRIANGLE);
+    wcex.lpszMenuName   = NULL;
     wcex.lpszClassName  = szWindowClass;
     wcex.hIconSm        = LoadIcon(wcex.hInstance, MAKEINTRESOURCE(IDI_SMALL));
 
@@ -97,13 +118,26 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 {
    hInst = hInstance; // グローバル変数にインスタンス ハンドルを格納する
 
-   HWND hWnd = CreateWindowW(szWindowClass, szTitle, WS_OVERLAPPEDWINDOW,
+   HWND hWnd = CreateWindowW(szWindowClass, szTitle, WS_OVERLAPPEDWINDOW - WS_THICKFRAME,
       CW_USEDEFAULT, 0, CW_USEDEFAULT, 0, nullptr, nullptr, hInstance, nullptr);
 
    if (!hWnd)
    {
       return FALSE;
    }
+
+   // Direct3Dインスタンス作成
+   Direct3D::CreateInstance();
+   // Direct3D初期化
+   D3D.Initialize(hWnd, 1280, 720);
+   
+   // ウィンドウのクライアントサイズを設定
+   RECT rcWnd, rcClient;
+   GetWindowRect(hWnd, &rcWnd);
+   GetClientRect(hWnd, &rcClient);
+   int newWidth = (rcWnd.right - rcWnd.left) - (rcClient.right - rcClient.left) + 1280;
+   int newHeight = (rcWnd.bottom - rcWnd.top) - (rcClient.bottom - rcClient.top) + 720;
+   SetWindowPos(hWnd, NULL, 0, 0, newWidth, newHeight, SWP_NOMOVE | SWP_NOZORDER);
 
    ShowWindow(hWnd, nCmdShow);
    UpdateWindow(hWnd);
